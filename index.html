@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICU PT App — Interactive Prototype</title>
+<style>
+:root{--navy:#17324d;--blue:#2d6f91;--teal:#2f827c;--bg:#f3f6f8;--card:#fff;--line:#dce4e9;--text:#203040;--muted:#657786;--green:#287a55;--yellow:#a66a00;--red:#b33b3b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}header small{opacity:.8}.demo{background:#fff2cc;color:#704d00;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px)}
+nav{background:#eaf0f4;padding:16px 10px;border-right:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:9px;background:transparent;color:var(--text);margin:3px 0;font-size:14px;cursor:pointer}
+nav button.active{background:#d6e7ef;color:#123d59;font-weight:700}
+main{padding:22px;max-width:1100px;width:100%;margin:auto}
+h2{font-size:22px;margin:0 0 6px} .sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;margin:12px 0;box-shadow:0 2px 8px #1c344008}
+.card h3{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;color:#4c5d6b;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6de;border-radius:8px;background:#fff;font:inherit;color:var(--text)}
+input[type=checkbox]{width:auto;margin-right:7px;transform:scale(1.1)}
+.check{display:block;padding:7px 0;font-size:14px;color:var(--text)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.primary,button.secondary,button.ghost{border:0;border-radius:8px;padding:10px 15px;font-weight:650;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e5eef3;color:#17445e}.ghost{background:#f0f3f5;color:#435462}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;background:#edf2f5;color:#425563}
+.pill.green{background:#e4f3ea;color:var(--green)}.pill.yellow{background:#fff2d7;color:var(--yellow)}.pill.red{background:#fae7e7;color:var(--red)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.summaryline{padding:10px 0;border-bottom:1px solid #edf1f3;font-size:14px}
+details{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:9px 0;background:#fff}
+summary{font-weight:650;cursor:pointer;color:var(--navy)}
+.report{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;line-height:1.65;font-size:14px;min-height:220px}
+footer{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{min-width:145px;text-align:center;padding:9px}main{padding:14px}.grid{grid-template-columns:1fr}header h1{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div><h1>ICU Physical Therapy Application</h1><small>Interactive UI Prototype · Version 0.1</small></div><span class="demo">DEMO — ใช้ข้อมูลจำลองเท่านั้น</span></header>
+<div class="layout">
+<nav id="nav">
+<button class="active" data-page="patient">1. Patient Identification</button>
+<button data-page="screening">2. Pre-treatment Screening</button>
+<button data-page="assessment">3. Assessment</button>
+<button data-page="summary">4. Clinical Summary</button>
+<button data-page="treatment">5. Treatment Plan</button>
+<button data-page="report">6. PT Report</button>
+</nav>
+<main id="main"></main>
+</div>
+<script>
+const state={page:'patient',patient:'DEMO-001',ward:'ICU',date:new Date().toISOString().slice(0,10),session:'S-001',
+hr:'92',rhythm:'Sinus rhythm',bp:'118/72',map:'87',rr:'22',spo2:'96',oxygen:'Nasal cannula',flow:'2',symptoms:'No acute distress',
+rass:'0',five:'Pass (5/5)',cam:'Not assessed',mrc:'',ims:'4',imsDesc:'นั่งห้อยขาขอบเตียงเองได้ (≥ 1 นาที)',
+problems:['Ineffective Airway Clearance'],treatments:[],decision:{'In-bed Active Mobilization':'Proceed','OOB Active Mobilization':'Modify','Respiratory PT':'Proceed'},generated:false};
+const groups={
+'Airway Clearance':['Positioning & Postural Drainage','Percussion','Vibration','Coughing / Huffing Training','Active Cycle of Breathing Technique (ACBT)'],
+'Lung Volume & Chest Wall Expansion':['Abdominal / Diaphragmatic Breathing Exercise','Intercostal / Segmental Breathing Exercise','Pursed-lip Breathing (PLB)','Chest Mobilization'],
+'Joint & Muscle Maintenance':['PROM','Stretching for contracture prevention'],
+'In-Bed Mobility & Exercise':['Active-assisted / Active / Resisted Exercise','In-bed Rolling & Bridging','Sitting up in bed'],
+'Out-of-Bed Mobility':['Edge of Bed Sitting','Bed-to-Chair Transfer','Standing & Balance Training','Marching','Walking / Ambulation Training']
+};
+const pages=['patient','screening','assessment','summary','treatment','report'];
+function setPage(p){state.page=p;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+function field(label,key,type='text',opts=null){let v=state[key]??'';let el=type==='select'?`<select data-key="${key}">${opts.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input data-key="${key}" type="${type}" value="${v}">`;return `<div><label>${label}</label>${el}</div>`}
+function check(label,checked,attr=''){return `<label class="check"><input type="checkbox" ${checked?'checked':''} ${attr}>${label}</label>`}
+function pagePatient(){return `<h2>Patient Identification</h2><p class="sub">เริ่มหรือเลือก session สำหรับผู้ป่วยรายนี้</p><div class="card"><h3>Patient Workspace</h3><div class="grid">${field('Patient Code','patient')}${field('Current Ward','ward','select',['ICU','CCU','SICU','อื่น ๆ'])}${field('Assessment Date','date','date')}${field('Session ID','session')}</div><p class="note">ใช้รหัสผู้ป่วยสมมติในต้นแบบนี้ ไม่บันทึกข้อมูลลงระบบโรงพยาบาล</p></div><div class="card"><h3>Current Session</h3><span class="pill green">Draft session</span><p>Patient: <b>${state.patient}</b> · Ward: <b>${state.ward}</b> · Session: <b>${state.session}</b></p></div><div class="actions"><span></span><button class="primary" onclick="setPage('screening')">เริ่ม Pre-treatment Screening →</button></div>`}
+function pageScreening(){return `<h2>Pre-treatment Screening</h2><p class="sub">บันทึกข้อมูลก่อนทำกายภาพบำบัด · ข้อมูลตัวอย่างแก้ไขได้</p>
+<div class="card"><h3>General Clinical Status</h3><div class="grid">${field('HR (bpm)','hr','number')}${field('Rhythm','rhythm')}${field('BP (mmHg)','bp')}${field('MAP (mmHg)','map','number')}${field('RR (ครั้ง/นาที)','rr','number')}${field('SpO₂ (%)','spo2','number')}${field('Oxygen & Ventilatory Support','oxygen','select',['Room air','Nasal cannula','Mask with bag','T-piece O₂','Collar Mask','NIV mask','Mechanical ventilator','Other'])}${field('O₂ Flow (L/min)','flow','number')}</div><label>Symptoms & Clinical Stability</label><textarea data-key="symptoms">${state.symptoms}</textarea></div>
+<div class="card"><h3>Consciousness & Cooperation</h3><div class="grid">${field('RASS Score','rass','select',['+4','+3','+2','+1','0','-1','-2','-3','-4','-5'])}${field('5SQ / Command Following','five','select',['Pass (5/5)','Pass (4/5)','Fail','Not assessed'])}</div><p class="note">RASS อยู่ใน Pre-treatment Screening ตามโครงสร้างที่ตกลงกันไว้</p></div>
+<div class="card"><h3>Activity Summary (ตัวอย่างสถานะเพื่อทดสอบหน้าจอ)</h3><div class="summaryline">In-bed Active Mobilization <span class="pill green">Review in prototype</span></div><div class="summaryline">OOB Active Mobilization <span class="pill yellow">Review in prototype</span></div><div class="summaryline">Respiratory PT <span class="pill green">Review in prototype</span></div><p class="note">สถานะสีในหน้านี้เป็นตัวอย่าง UI ไม่ได้คำนวณจากเกณฑ์ Clinical Logic</p></div>
+<div class="actions"><button class="secondary" onclick="setPage('patient')">← กลับ</button><button class="primary" onclick="setPage('assessment')">ไป Assessment →</button></div>`}
+function pageAssessment(){return `<h2>Physical & Functional Assessment</h2><p class="sub">เลือกประเมินเฉพาะหัวข้อที่เกี่ยวข้องกับผู้ป่วยใน session นี้</p>
+<div class="card"><h3>Respiratory Examination</h3>
+<details><summary>Inspection</summary>${check('Normal breathing pattern',false,'data-check="insp"')}${check('Dyspnea',false,'data-check="insp"')}${check('Accessory muscle use',false,'data-check="insp"')}${check('Paradoxical breathing',false,'data-check="insp"')}${check('Symmetric chest expansion',true,'data-check="insp"')}${check('Barrel chest',false,'data-check="insp"')}${check('Asymmetric chest',false,'data-check="insp"')}</details>
+<details><summary>Palpation</summary>${check('Equal chest expansion',true)}${check('Tender chest wall',false)}${check('Subcutaneous emphysema',false)}<label>Tracheal position</label><select><option>Midline</option><option>Deviated Right</option><option>Deviated Left</option></select></details>
+<details><summary>Percussion</summary>${check('Resonance',true)}${check('Hyperresonance',false)}${check('Dullness',false)}</details>
+<details><summary>Auscultation</summary>${check('Vesicular breath sounds',true)}${check('Bronchial breath sounds',false)}${check('Decreased breath sounds',false)}${check('Absent breath sounds',false)}${check('Fine crackles',false)}${check('Coarse crackles',false)}${check('Wheezes',false)}${check('Rhonchi',false)}${check('Pleural friction rub',false)}</details></div>
+<div class="card"><h3>Other Functional Assessments</h3><div class="grid">${field('CAM-ICU','cam','select',['Not assessed','Negative','Positive'])}${field('IMS Score (highest in current PT session)','ims','select',['0','1','2','3','4','5','6','7','8','9','10'])}</div>${field('IMS Description','imsDesc')}<p class="note">MRC Sum Score: กรอกคะแนน 12 muscle groups ในขั้นพัฒนารายละเอียดถัดไป; ยังไม่คำนวณในต้นแบบนี้</p></div>
+<div class="actions"><button class="secondary" onclick="setPage('screening')">← กลับ</button><button class="primary" onclick="setPage('summary')">ดู Clinical Summary →</button></div>`}
+function pageSummary(){return `<h2>Clinical Summary</h2><p class="sub">ภาพรวมข้อมูลที่บันทึกใน session ปัจจุบัน</p>
+<div class="card"><h3>General Clinical Status</h3><div class="grid"><div class="summaryline">HR / Rhythm: <b>${state.hr} bpm · ${state.rhythm}</b></div><div class="summaryline">BP / MAP: <b>${state.bp} · ${state.map} mmHg</b></div><div class="summaryline">RR / SpO₂: <b>${state.rr}/min · ${state.spo2}%</b></div><div class="summaryline">Oxygen Support: <b>${state.oxygen}${state.flow?` · ${state.flow} L/min`:''}</b></div></div><p>${state.symptoms}</p></div>
+<div class="card"><h3>Assessment Findings</h3><div class="summaryline">CAM-ICU: <b>${state.cam}</b></div><div class="summaryline">IMS: <b>${state.ims}/10 — ${state.imsDesc}</b></div><div class="summaryline">Respiratory Examination: <b>ดูรายละเอียดจากแบบประเมิน</b></div></div>
+<div class="card"><h3>Activity-specific Clinical Alerts & PT Decision</h3>${Object.entries(state.decision).map(([k,v])=>`<div class="summaryline">${k}: <span class="pill">${v}</span> <span class="note">Clinical status demo only</span></div>`).join('')}</div>
+<div class="card"><h3>Confirmed PT Problem List</h3>${state.problems.map(p=>`<span class="pill">${p}</span>`).join(' ')||'ยังไม่มีการยืนยันปัญหา'}</div>
+<div class="actions"><button class="secondary" onclick="setPage('assessment')">← กลับ</button><button class="primary" onclick="setPage('treatment')">ไป Treatment Plan →</button></div>`}
+function pageTreatment(){return `<h2>PT Decision & Treatment Plan</h2><p class="sub">เลือกกิจกรรมตามปัญหาที่ PT ยืนยันและการประเมินความพร้อมใน session นี้</p>
+<div class="card"><h3>PT Decision by Activity</h3>${Object.entries(state.decision).map(([k,v])=>`<div class="grid"><div><label>${k}</label><select data-decision="${k}">${['Proceed','Modify','Defer','Consult'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select></div></div>`).join('')}</div>
+<div class="card"><h3>Suggested Treatment Bundle</h3><p class="note">ตัวเลือกต่อไปนี้เป็นตัวอย่าง UI สำหรับทดสอบการเลือกเท่านั้น ไม่ได้ auto-select และไม่ใช่คำสั่งรักษา</p>${Object.entries(groups).map(([g,items])=>`<details><summary>${g} (${items.filter(x=>state.treatments.includes(x)).length})</summary>${items.map(x=>check(x,state.treatments.includes(x),`data-treatment="${x.replace(/"/g,'&quot;')}"`)).join('')}</details>`).join('')}</div>
+<div class="card"><h3>Selected Treatments Summary</h3>${state.treatments.length?state.treatments.map(x=>`<div class="summaryline">${x}</div>`).join(''):'ยังไม่ได้เลือกรายการรักษา'}</div>
+<div class="actions"><button class="secondary" onclick="setPage('summary')">← กลับ</button><button class="primary" onclick="setPage('report')">ไป PT Report →</button></div>`}
+function makeReport(){return `ICU PHYSICAL THERAPY REPORT\nPatient Code: ${state.patient}\nWard: ${state.ward} | Date: ${state.date} | Session: ${state.session}\n\nPRE-TREATMENT SCREENING\nRASS: ${state.rass} | 5SQ: ${state.five}\nHR/Rhythm: ${state.hr} bpm, ${state.rhythm}\nBP/MAP: ${state.bp} mmHg / ${state.map} mmHg\nRR/SpO₂: ${state.rr}/min / ${state.spo2}%\nOxygen support: ${state.oxygen} ${state.flow?state.flow+' L/min':''}\nSymptoms/clinical stability: ${state.symptoms}\n\nPHYSICAL & FUNCTIONAL ASSESSMENT\nCAM-ICU: ${state.cam}\nIMS: ${state.ims}/10 — ${state.imsDesc}\nRespiratory examination: ดูรายละเอียดตามรายการที่ประเมินในหน้าจอ\n\nCONFIRMED PT PROBLEMS\n${state.problems.join('; ')||'None recorded'}\n\nPT DECISION\n${Object.entries(state.decision).map(([k,v])=>k+': '+v).join('\n')}\n\nTREATMENT PLAN\n${state.treatments.length?state.treatments.map(x=>'• '+x).join('\n'):'No treatment selected'}\n\nหมายเหตุ: รายงานนี้สร้างจากข้อมูลจำลองใน Interactive Prototype เพื่อทดสอบหน้าจอเท่านั้น`;}
+function pageReport(){return `<h2>PT Report</h2><p class="sub">เลือกชนิดรายงานและทดลองสร้างข้อความเพื่อคัดลอก</p><div class="card"><h3>Report Type</h3><label class="check"><input type="radio" name="rtype" checked> Full PT Assessment Report</label><label class="check"><input type="radio" name="rtype"> Concise PT Daily Note</label><div class="row"><button class="primary" onclick="generate()">Generate Preview</button><button class="secondary" onclick="copyReport()">Copy Report</button></div><p class="note">การ Copy เป็นการคัดลอกข้อความจากต้นแบบ ไม่ได้ส่งหรือบันทึกเข้า EHR</p></div><div class="card"><h3>Report Preview</h3><div id="report" class="report">${state.generated?makeReport():'กด Generate Preview เพื่อสร้างรายงานจากข้อมูลใน session นี้'}</div></div><div class="actions"><button class="secondary" onclick="setPage('treatment')">← กลับ</button><button class="ghost" onclick="setPage('patient')">กลับหน้าเริ่มต้น</button></div>`}
+function generate(){state.generated=true;render()}
+function copyReport(){const t=makeReport();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert('คัดลอกรายงานแล้ว')).catch(()=>alert('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาเลือกข้อความใน Preview แล้วคัดลอก'))}else{alert('กรุณาเลือกข้อความใน Preview แล้วคัดลอก')}}
+function render(){const m=document.getElementById('main');m.innerHTML=({patient:pagePatient,screening:pageScreening,assessment:pageAssessment,summary:pageSummary,treatment:pageTreatment,report:pageReport})[state.page]();m.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('change',()=>{state[el.dataset.key]=el.value;state.generated=false}));m.querySelectorAll('[data-treatment]').forEach(el=>el.addEventListener('change',()=>{let v=el.dataset.treatment;if(el.checked&&!state.treatments.includes(v))state.treatments.push(v);if(!el.checked)state.treatments=state.treatments.filter(x=>x!==v);state.generated=false;render()}));m.querySelectorAll('[data-decision]').forEach(el=>el.addEventListener('change',()=>{state.decision[el.dataset.decision]=el.value;state.generated=false}));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+render();
+</script>
+</body></html>
